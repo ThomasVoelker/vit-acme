@@ -1,0 +1,26 @@
+{
+  "_beschreibung": "Windows-Server mit IIS als Master. Ablage als config\\config.json neben vit-acme.ps1; relative Pfade in _common gelten ab dem Verzeichnis von vit-acme.ps1. Port 80 nur während der Beantragung öffnen: preRequest/postRequest aus config.json.example.iis-master-firewall übernehmen. production erst nach erfolgreichem Test auf true setzen und dann einmal mit -Force aufrufen.",
+  "_common": {
+    "tempDir": "temp",
+    "logFile": "log\\vit-acme.log"
+  },
+  "san0.sld.tld": {
+    "role": "master",
+    "pfxPassword": "SECRET_TO_CHANGE",
+    "pfxWorkingCopy": "C:\\inetpub\\vit-acme\\san0.sld.tld.pfx",
+    "master": {
+      "production": false,
+      "email": "admin@sld.tld",
+      "challengeDir": "",
+      "requestSAN": [ "san0.sld.tld", "san1.sld.tld" ],
+      "renewalDayOffset": 5
+    },
+    "client": {
+      "processing": [
+        { "script": "importPFX.ps1",     "args": "'{pfxWorkingCopy}' '{pfxPassword}'" },
+        { "script": "setIIS.ps1",        "args": "{CertThumbprint} {OldCertThumbprint} 'Default Web Site'" },
+        { "script": "removeOldCert.ps1", "args": "{OldCertThumbprint} {CertThumbprint}" }
+      ]
+    }
+  }
+}

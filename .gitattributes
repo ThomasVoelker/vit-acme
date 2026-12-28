@@ -1,0 +1,6 @@
+# Signierte PowerShell-Skripte: Zeilenenden nie umstellen, sonst wird die Signatur ungültig
+/windows/vit-acme.ps1    -text
+/windows/scripts/*.ps1   -text
+
+# Shell-Skripte: immer LF, mit CRLF laufen sie unter Linux nicht
+*.sh                     text eol=lf

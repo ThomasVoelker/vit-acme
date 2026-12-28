@@ -1,0 +1,38 @@
+{
+  "_beschreibung": "Aktiv-Passiv-Cluster aus zwei Linux-Reverse-Proxies (keepalived, Apache + HAProxy) für san0.sld.tld und san1.sld.tld. Dieselbe Datei auf beiden Knoten als /etc/vit-acme/config.json. Der Knoten mit der Cluster-IP 10.0.0.10 ist Master und beantragt mit certbot, der andere ist Slave und holt die PFX über die Cluster-IP. Beide Knoten brauchen certbot und dieselbe Webserver-Konfiguration: /var/www/acme unter /.well-known/acme-challenge/, /var/www/vit-acme intern auf Port 8080. production erst nach erfolgreichem Test auf true setzen und dann auf dem aktiven Knoten einmal mit --force aufrufen.",
+  "_common": {
+    "tempDir": "/var/tmp/vit-acme",
+    "logFile": "/var/log/vit-acme/vit-acme.log",
+    "certbot": "/usr/bin/certbot",
+    "openssl": "/usr/bin/openssl"
+  },
+  "san0.sld.tld": {
+    "role": "cluster",
+    "pfxPassword": "SECRET_TO_CHANGE",
+    "pfxWorkingCopy": "/var/www/vit-acme/san0.sld.tld.pfx",
+    "filelocations": {
+      "privatekey": [ "pkcs8:/etc/ssl/private/san0.sld.tld.key" ],
+      "fullchain":  [ "/etc/ssl/certs/san0.sld.tld.fullchain.pem" ],
+      "combined":   [ "/etc/haproxy/certs/san0.sld.tld.pem" ]
+    },
+    "cluster": {
+      "ip": "10.0.0.10"
+    },
+    "master": {
+      "production": false,
+      "email": "admin@sld.tld",
+      "challengeDir": "/var/www/acme",
+      "requestSAN": [ "san0.sld.tld", "san1.sld.tld" ],
+      "renewalDayOffset": 5
+    },
+    "slave": {
+      "masteruri": "http://10.0.0.10:8080/vit-acme/san0.sld.tld.pfx"
+    },
+    "client": {
+      "processing": [
+        { "script": "reload-apache.sh",  "args": "" },
+        { "script": "reload-haproxy.sh", "args": "" }
+      ]
+    }
+  }
+}

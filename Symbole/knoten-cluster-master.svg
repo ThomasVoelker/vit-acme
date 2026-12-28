@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Cluster-Master (aktiver Clusterknoten)">
+  <title>Cluster-Master (aktiver Clusterknoten)</title>
+  <rect x="3" y="3" width="122" height="88" rx="12" fill="#fff"/>
+  <rect x="10" y="10" width="108" height="74" rx="6" fill="#fff" stroke="#2F3E55" stroke-width="7"/>
+  <g transform="translate(64 33) scale(.92)" fill="none" stroke="#2F3E55" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-42.75 12L-34.75-12L-26.75 12M-39.75 4H-29.75"/>
+    <path d="M-3.25-8.5C-4.75-11-6.75-12-9.25-12C-13.75-12-16.25-9-16.25 0C-16.25 9-13.75 12-9.25 12C-6.75 12-4.75 11-3.25 8.5"/>
+    <path d="M7.25 12V-12L14.75 2L22.25-12V12"/>
+    <path d="M42.75-12H32.75V12H42.75M32.75 0H41.75"/>
+  </g>
+  <path d="M25 88V126L38 117L51 126V88Z" fill="#9AA7B8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <g transform="translate(38 79)">
+    <circle r="28" fill="#fff"/>
+    <g fill="#2F3E55"><circle r="18.5"/><rect x="-6" y="-25" width="12" height="50" rx="2.5"/><rect x="-6" y="-25" width="12" height="50" rx="2.5" transform="rotate(45)"/><rect x="-6" y="-25" width="12" height="50" rx="2.5" transform="rotate(90)"/><rect x="-6" y="-25" width="12" height="50" rx="2.5" transform="rotate(135)"/></g>
+    <circle r="8" fill="#fff"/>
+  </g>
+  <g transform="translate(98 98)">
+    <circle r="29" fill="#fff"/><circle r="23.5" fill="#D9480F" stroke="#D9480F" stroke-width="3"/>
+    <path d="M8.5-7.5A11.3 11.3 0 1 0 8.5 7.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

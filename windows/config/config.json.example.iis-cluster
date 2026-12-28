@@ -1,0 +1,32 @@
+{
+  "_beschreibung": "Aktiv-Passiv-Cluster aus zwei Windows-Servern mit IIS (z. B. IIS ARR als Reverse Proxy im Windows-Failover-Cluster). Dieselbe Datei auf beiden Knoten. Der Knoten mit der Cluster-IP 10.0.0.20 ist Master und beantragt mit win-acme, der andere ist Slave und holt die PFX über die Cluster-IP. Beide Knoten brauchen win-acme und IIS; IIS stellt C:\\inetpub\\vit-acme intern auf Port 8080 unter /vit-acme bereit. Das Processing läuft auf beiden Knoten, nach einem Schwenk ist das Zertifikat schon gebunden. Ablage als config\\config.json neben vit-acme.ps1; relative Pfade in _common gelten ab dem Verzeichnis von vit-acme.ps1. production erst nach erfolgreichem Test auf true setzen und dann auf dem aktiven Knoten einmal mit -Force aufrufen.",
+  "_common": {
+    "tempDir": "temp",
+    "logFile": "log\\vit-acme.log"
+  },
+  "san0.sld.tld": {
+    "role": "cluster",
+    "pfxPassword": "SECRET_TO_CHANGE",
+    "pfxWorkingCopy": "C:\\inetpub\\vit-acme\\san0.sld.tld.pfx",
+    "cluster": {
+      "ip": "10.0.0.20"
+    },
+    "master": {
+      "production": false,
+      "email": "admin@sld.tld",
+      "challengeDir": "",
+      "requestSAN": [ "san0.sld.tld", "san1.sld.tld" ],
+      "renewalDayOffset": 5
+    },
+    "slave": {
+      "masteruri": "http://10.0.0.20:8080/vit-acme/san0.sld.tld.pfx"
+    },
+    "client": {
+      "processing": [
+        { "script": "importPFX.ps1",     "args": "'{pfxWorkingCopy}' '{pfxPassword}'" },
+        { "script": "setIIS.ps1",        "args": "{CertThumbprint} {OldCertThumbprint} 'Default Web Site'" },
+        { "script": "removeOldCert.ps1", "args": "{OldCertThumbprint} {CertThumbprint}" }
+      ]
+    }
+  }
+}

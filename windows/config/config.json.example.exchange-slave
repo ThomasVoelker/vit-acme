@@ -1,0 +1,21 @@
+{
+  "_beschreibung": "Exchange-Server (On-Prem) als Slave. Set-ExchangeCert.ps1 weist das Zertifikat den Diensten zu und behält das interne Transportzertifikat bei. Der Master ist über master.sld.tld intern auf Port 8080 erreichbar. pfxPassword wie beim Master. Ablage als config\\config.json neben vit-acme.ps1; relative Pfade in _common gelten ab dem Verzeichnis von vit-acme.ps1.",
+  "_common": {
+    "tempDir": "temp",
+    "logFile": "log\\vit-acme.log"
+  },
+  "san0.sld.tld": {
+    "role": "slave",
+    "pfxPassword": "SECRET_TO_CHANGE",
+    "pfxWorkingCopy": "C:\\vit-acme\\data\\san0.sld.tld.pfx",
+    "slave": {
+      "masteruri": "http://master.sld.tld:8080/vit-acme/san0.sld.tld.pfx"
+    },
+    "client": {
+      "processing": [
+        { "script": "importPFX.ps1",        "args": "'{pfxWorkingCopy}' '{pfxPassword}'" },
+        { "script": "Set-ExchangeCert.ps1", "args": "{CertThumbprint} 'IIS,SMTP,IMAP,POP'" }
+      ]
+    }
+  }
+}

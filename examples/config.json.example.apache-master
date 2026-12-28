@@ -1,0 +1,30 @@
+{
+  "_beschreibung": "Linux-Server mit Apache als Master. Ablage als /etc/vit-acme/config.json. Apache liefert /var/www/acme unter /.well-known/acme-challenge/ aus und stellt /var/www/vit-acme intern auf Port 8080 bereit. Port 80 muss dauerhaft offen sein; Variante mit Firewall-Freigabe nur während der Beantragung: config.json.example.apache-master-firewall. production erst nach erfolgreichem Test auf true setzen und dann einmal mit --force aufrufen.",
+  "_common": {
+    "tempDir": "/var/tmp/vit-acme",
+    "logFile": "/var/log/vit-acme/vit-acme.log",
+    "certbot": "/usr/bin/certbot",
+    "openssl": "/usr/bin/openssl"
+  },
+  "san0.sld.tld": {
+    "role": "master",
+    "pfxPassword": "SECRET_TO_CHANGE",
+    "pfxWorkingCopy": "/var/www/vit-acme/san0.sld.tld.pfx",
+    "filelocations": {
+      "privatekey": [ "/etc/ssl/private/san0.sld.tld.key" ],
+      "fullchain":  [ "/etc/ssl/certs/san0.sld.tld.fullchain.pem" ]
+    },
+    "master": {
+      "production": false,
+      "email": "admin@sld.tld",
+      "challengeDir": "/var/www/acme",
+      "requestSAN": [ "san0.sld.tld", "san1.sld.tld" ],
+      "renewalDayOffset": 5
+    },
+    "client": {
+      "processing": [
+        { "script": "reload-apache.sh", "args": "" }
+      ]
+    }
+  }
+}

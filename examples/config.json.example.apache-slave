@@ -1,0 +1,26 @@
+{
+  "_beschreibung": "Linux-Server mit Apache als Slave. Der Master ist über master.sld.tld intern auf Port 8080 erreichbar. pfxPassword wie beim Master. Ablage als /etc/vit-acme/config.json. Schlüssel, Zertifikat und Zwischenzertifikate liegen in getrennten Dateien (SSLCertificateKeyFile, SSLCertificateFile, SSLCertificateChainFile).",
+  "_common": {
+    "tempDir": "/var/tmp/vit-acme",
+    "logFile": "/var/log/vit-acme/vit-acme.log",
+    "openssl": "/usr/bin/openssl"
+  },
+  "san0.sld.tld": {
+    "role": "slave",
+    "pfxPassword": "SECRET_TO_CHANGE",
+    "pfxWorkingCopy": "/var/lib/vit-acme/san0.sld.tld.pfx",
+    "filelocations": {
+      "privatekey":    [ "/etc/ssl/private/san0.sld.tld.key" ],
+      "certificate":   [ "/etc/ssl/certs/san0.sld.tld.pem" ],
+      "intermediates": [ "/etc/ssl/certs/san0.sld.tld.chain.pem" ]
+    },
+    "slave": {
+      "masteruri": "http://master.sld.tld:8080/vit-acme/san0.sld.tld.pfx"
+    },
+    "client": {
+      "processing": [
+        { "script": "reload-apache.sh", "args": "" }
+      ]
+    }
+  }
+}

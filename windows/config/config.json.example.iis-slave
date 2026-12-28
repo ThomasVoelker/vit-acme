@@ -1,0 +1,22 @@
+{
+  "_beschreibung": "Windows-Server mit IIS als Slave. Der Master ist über master.sld.tld intern auf Port 8080 erreichbar. pfxPassword wie beim Master. Ablage als config\\config.json neben vit-acme.ps1; relative Pfade in _common gelten ab dem Verzeichnis von vit-acme.ps1.",
+  "_common": {
+    "tempDir": "temp",
+    "logFile": "log\\vit-acme.log"
+  },
+  "san0.sld.tld": {
+    "role": "slave",
+    "pfxPassword": "SECRET_TO_CHANGE",
+    "pfxWorkingCopy": "C:\\vit-acme\\data\\san0.sld.tld.pfx",
+    "slave": {
+      "masteruri": "http://master.sld.tld:8080/vit-acme/san0.sld.tld.pfx"
+    },
+    "client": {
+      "processing": [
+        { "script": "importPFX.ps1",     "args": "'{pfxWorkingCopy}' '{pfxPassword}'" },
+        { "script": "setIIS.ps1",        "args": "{CertThumbprint} {OldCertThumbprint} 'Default Web Site'" },
+        { "script": "removeOldCert.ps1", "args": "{OldCertThumbprint} {CertThumbprint}" }
+      ]
+    }
+  }
+}
