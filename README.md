@@ -2,9 +2,28 @@
 
 Let's-Encrypt-Zertifikate per HTTP-01 beantragen (certbot unter Linux, win-acme unter Windows) und in Umgebungen mit Reverse Proxy und Clustern mit gemeinsam genutzter IP verteilen.
 
-Port 80 muss dafür nicht dauerhaft offen sein: Der Master kann ihn in der Firewall direkt vor der Beantragung öffnen und danach wieder schließen. Skripte für Windows-Firewall, iptables (auch ufw), nftables und firewalld liegen bei, eigene Skripte sind möglich (siehe [Firewall: Port 80 nur während der Beantragung](#firewall-port-80-nur-während-der-beantragung)).
+## Warum vit-acme?
+
+vit-acme ist für Umgebungen gedacht, in denen übliche ACME-Clients allein nicht ausreichen:
+
+- **Port 80 soll nicht dauerhaft offen sein:** Der Master kann ihn in der Firewall direkt vor der Beantragung öffnen und danach wieder schließen. Skripte für Windows-Firewall, iptables (auch ufw), nftables und firewalld liegen bei, eigene Skripte sind möglich (siehe [Firewall: Port 80 nur während der Beantragung](#firewall-port-80-nur-während-der-beantragung)).
+- **Exchange, RRAS oder Webserver stehen hinter einem Reverse-Proxy-Cluster oder haben keinen Internetzugang:** Ein Knoten beantragt das Zertifikat, die anderen holen es intern bei ihm ab und installieren es selbst.
+- **Der DNS-Provider bietet keine API für DNS-01:** vit-acme arbeitet mit HTTP-01 und braucht keinen Zugriff auf das DNS. Wildcard-Zertifikate sind damit nicht möglich.
+- **Es gibt kein Ansible und keinen Management-Server:** Auf jedem Knoten genügen die Skripte, eine JSON-Konfiguration und eine geplante Aufgabe bzw. ein Cronjob. Windows und Linux lassen sich mischen.
 
 Konzept, Ablauf und Konfiguration: [Systembeschreibung](Dokumentation/Systembeschreibung.md)
+
+## Beispielarchitekturen
+
+LENCR steht in den Schaubildern für Let's Encrypt.
+
+**Frontend-Cluster mit Verteilung über die Reverse Proxies:** Der Knoten mit der Shared IP beantragt das Zertifikat. Der inaktive Knoten und die Exchange-Server holen es bei ihm ab.
+
+![Frontend-Cluster: Der aktive Reverse Proxy beantragt das Zertifikat, der inaktive Knoten und zwei Exchange-Server holen es per HTTP ab](Dokumentation/msx-over-rprx-cluster.png)
+
+**Zentraler Antragspunkt mit verschiedenen Slaves:** Ein Master beantragt das Zertifikat, die Slaves holen es bei ihm ab. Reverse Proxy 1 gibt es an die Exchange-Server dahinter weiter (Kaskade).
+
+![Zentraler Master mit Reverse Proxies, IIS und Apache als Slaves, zwei Exchange-Server holen das Zertifikat bei Reverse Proxy 1 ab](Dokumentation/central-master-multiple-slaves.png)
 
 ## Getestete Konfigurationen
 
@@ -67,7 +86,8 @@ examples/                     Vorlagen für Linux
 Dokumentation/
   Systembeschreibung.md       Konzept, Ablauf und alle Konfigurationsfelder
   Prioritaetenliste.md        offene Punkte und Planung
-  *.vsdx                      Schaubilder der Beispielarchitekturen (Visio)
+  *.png                       Schaubilder der Beispielarchitekturen
+  *.vsdx                      dieselben Schaubilder als Visio-Zeichnung
 Symbole/
   knoten-*.svg                Symbole für Master, Slave, Cluster-Master und Cluster-Slave
   vit-acme.vssx               dieselben Symbole als Visio-Schablone
@@ -81,6 +101,8 @@ Feste Orte, die nicht konfiguriert werden:
 - **Hilfs-, Processing- und Hook-Skripte, IP-Weiche:** in `scripts` neben dem Hauptskript.
 - **win-acme (Windows):** in `wacs\` neben `vit-acme.ps1`. Seine Skripte liegen in `wacs\Scripts\`, so wie sie im win-acme-Paket mitkommen.
 - **Processing:** Die Konfiguration nennt nur den Dateinamen. Unter Windows sucht vit-acme zuerst in `scripts\`, dann in `wacs\Scripts\`. Eigene Skripte gleichen Namens haben also Vorrang.
+
+**Zeitaufwand:** Wer vit-acme kennt, richtet einen Master in etwa 10 Minuten ein und einen Slave in etwa 5. Voraussetzung ist, dass die Freigaben an Firewall, Proxy und DNS-Filter vorhanden sind und Port 80 zum Master weitergeleitet wird. Bei der ersten Installation kommt die Zeit zum Einlesen dazu.
 
 ## Installation: Freigaben im DNS-Filter
 
